@@ -1,2 +1,48 @@
-# soundcloud-tools
-Android app (Kotlin): export SoundCloud playlist tracks to a list, and download tracks allowed for download via the official API — packaged into one ZIP.
+# SoundCloud Tools (Android, Kotlin)
+
+Цей додаток працює ЛИШЕ через офіційний SoundCloud API і НЕ обходить жодних обмежень сервісу.
+
+## Що робить додаток
+
+Вставляєш посилання на плейлист SoundCloud (або альбом/трек) — додаток пропонує дві незалежні дії, результат кожної пакується в один ZIP-архів:
+
+1. **Export list** — вивантажує список треків плейлиста (назва, виконавець, посилання, тривалість) у текстовий файл `playlist.txt` / `playlist.csv`. Аудіо НЕ завантажується — працює для будь-якого плейлиста, оскільки це лише метадані.
+2. **Download allowed tracks** — завантажує аудіофайли ТІЛЬКИ тих треків, де автор сам увімкнув офіційну можливість завантаження (поле `downloadable: true` і дійсний `download_url` в відповіді SoundCloud API). Треки без цього дозволу пропускаються зі статусом "Пропущено — завантаження не дозволено автором".
+
+Обидва результати (список + дозволені MP3) запаковуються в один `soundcloud_export.zip` у теку `Download` застосунку.
+
+## Чому не "качає все підряд"
+
+SoundCloud API навмисно позначає, чи дозволив виконавець завантаження треку. Викачування треків без цього дозволу порушує умови використання сервісу й права виконавців, тому ця програма такого не робить і не буде робити.
+
+## Налаштування SOUNDCLOUD_CLIENT_ID
+
+Додатку потрібен власний `client_id` з SoundCloud for Developers (https://developers.soundcloud.com/). ВАЖЛИВО: публічна реєстрація нових додатків у SoundCloud API зараз закрита (форма реєстрації не приймає нових заявок) — щоб отримати ключ, потрібен персональний дозвіл від SoundCloud. Якщо в тебе вже є акаунт розробника з попередньою реєстрацією — використай його ключ.
+
+1. Створи файл `local.properties` в корені проєкту (він у `.gitignore`, у репозиторій не потрапляє).
+2. Додай рядок:
+   ```
+   SOUNDCLOUD_CLIENT_ID=твій_client_id
+   ```
+3. Зібери проєкт — Gradle підставить ключ у `BuildConfig.SOUNDCLOUD_CLIENT_ID`.
+
+Без ключа застосунок все одно відкриється, але запити до API повертатимуть помилку авторизації.
+
+## Збірка
+
+Проєкт — звичайний Android Studio Gradle-проєкт (Kotlin + Jetpack Compose, minSdk 24, targetSdk 34).
+
+1. Відкрий теку репозиторію в Android Studio (Giraffe/Koala або новіше).
+2. Додай `local.properties` з ключем (див. вище).
+3. Run ▶ на реальному пристрої або емуляторі.
+
+## Структура
+
+```
+app/src/main/java/com/sosohik/soundcloudtools/
+├── MainActivity.kt        — Compose UI, запуск дій
+├── SoundCloudApi.kt       — звернення до офіційного SoundCloud API (resolve, парсинг треків)
+├── PlaylistExporter.kt    — побудова текстового списку треків
+├── TrackDownloader.kt     — завантаження лише дозволених треків
+└── ZipUtils.kt            — пакування результатів в один ZIP
+```
